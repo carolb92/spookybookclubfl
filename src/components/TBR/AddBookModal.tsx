@@ -14,11 +14,7 @@ import { RETRYABLE_STATUSES } from "../../services/searchBooks";
 
 type ModalView = "search" | "preview";
 
-export function AddBookModal({
-	children,
-}: {
-	children: React.ReactNode;
-}) {
+export function AddBookModal({ children }: { children: React.ReactNode }) {
 	const [view, setView] = useState<ModalView>("search");
 	const [selectedBook, setSelectedBook] = useState<GoogleBook | null>(null);
 
@@ -101,6 +97,7 @@ export function AddBookModal({
 					"max-w-full border-(--spooky-border) bg-(--spooky-surface)",
 					"text-(--spooky-parchment) shadow-2xl shadow-black/70",
 					"sm:max-w-md",
+					"max-md:top-1/3",
 				)}
 				showCloseButton
 			>

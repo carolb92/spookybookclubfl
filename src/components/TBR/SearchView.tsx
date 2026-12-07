@@ -85,7 +85,7 @@ export function SearchView({
 
 			{!hasSearched && !query && (
 				<p className="py-6 text-center text-xs text-(--spooky-dust)/50 tracking-wide">
-					Begin typing to summon results.
+					Start typing to search
 				</p>
 			)}
 		</div>
