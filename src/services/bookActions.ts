@@ -19,13 +19,34 @@ export async function getCurrentlyReadingBook(): Promise<{
 export async function markAsCurrentlyReading(bookId: string): Promise<string | null> {
 	const { error } = await supabase
 		.from("books")
-		.update({ status: "currently_reading", date_started: new Date().toISOString() })
+		.update({ status: "currently_reading", date_started: localISODate(new Date()) })
 		.eq("id", bookId);
 
 	return error ? "Failed to update. Please try again." : null;
 }
 
-export async function markAsRead(bookId: string): Promise<string | null> {
+export function markAsRead(bookId: string): Promise<string | null> {
+	return finishCurrentBook(bookId, { status: "read" });
+}
+
+/**
+ * Marks the currently-reading book as DNF. `date_finished` doubles as the
+ * "date we gave up" for DNF books. `percent` is the group's optional 0-100
+ * estimate of how far they got (null = not provided).
+ */
+export function markAsDNF(bookId: string, percent: number | null): Promise<string | null> {
+	return finishCurrentBook(bookId, { status: "dnf", dnf_percent: percent });
+}
+
+/**
+ * Shared by markAsRead and markAsDNF: moves the book out of currently_reading,
+ * stamps date_finished, and advances app_settings.last_meeting_date to this
+ * book's meeting date so the on-deck schedule keeps moving.
+ */
+async function finishCurrentBook(
+	bookId: string,
+	update: { status: "read" } | { status: "dnf"; dnf_percent: number | null },
+): Promise<string | null> {
 	const { data: book } = await supabase
 		.from("books")
 		.select("next_meeting_date")
@@ -34,7 +55,10 @@ export async function markAsRead(bookId: string): Promise<string | null> {
 
 	const { error: updateError } = await supabase
 		.from("books")
-		.update({ status: "read", date_finished: new Date().toISOString() })
+		// Write the user's local calendar date (YYYY-MM-DD), not a UTC timestamp:
+		// parseDateString reads only the date portion, so an evening toISOString()
+		// in a US timezone would land on tomorrow's UTC date.
+		.update({ ...update, date_finished: localISODate(new Date()) })
 		.eq("id", bookId);
 
 	if (updateError) return "Failed to update. Please try again.";
