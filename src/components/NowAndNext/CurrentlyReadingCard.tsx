@@ -3,6 +3,7 @@ import { CoverPlaceholder } from "@/components/TBR/CoverPlaceholder";
 import { BookCardSkeleton } from "@/components/common/BookCardSkeleton";
 import { ActionButton } from "@/components/TBR/ActionButton";
 import { MeetingDatePicker } from "@/components/common/MeetingDatePicker";
+import { DNFDialog } from "./DNFDialog";
 import { updateMeetingDate, cascadeOnDeckDates } from "@/services/bookActions";
 import { parseDateString, addDays, localISODate } from "@/lib/utils";
 import { getHighResCover } from "@/lib/utils";
@@ -109,6 +110,12 @@ export default function CurrentlyReadingCard({
 						description={book.description}
 						pageCount={book.page_count}
 					/>
+				)}
+				{/* Actions */}
+				{userId && (
+					<div className="flex gap-2 pt-3 border-t border-(--spooky-border) max-sm:justify-center">
+						<DNFDialog bookId={book.id} bookTitle={book.title} />
+					</div>
 				)}
 
 				{/* Next Yap Session */}
