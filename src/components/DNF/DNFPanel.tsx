@@ -2,8 +2,17 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabaseClient";
 import { SectionEmptyHint } from "@/components/common/SectionEmptyHint";
 import { bookKeys } from "@/lib/queryKeys";
+import { cn } from "@/lib/utils";
 import { DNFBookCard } from "./DNFBookCard";
 import SectionLabel from "../common/SectionLabel";
+
+// The DNF list stays short, so cards sit in a centered, wrapping row instead
+// of the Read tab's grid (where a lone card hugs the left column). Item widths
+// mirror that grid's column widths (2 / 3 / 4 columns with gap-3 = 0.75rem)
+// so DNF cards render at the same size as Read cards.
+const LIST_CLASS = "flex flex-wrap justify-center gap-3";
+const ITEM_WIDTH_CLASS =
+	"w-[calc((100%-0.75rem)/2)] md:w-[calc((100%-1.5rem)/3)] xl:w-[calc((100%-2.25rem)/4)]";
 
 async function fetchDNFBooks() {
 	const { data, error } = await supabase
@@ -40,19 +49,19 @@ export function DNFPanel() {
 
 	if (isPending) {
 		return (
-			<div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-				{Array.from({ length: 3 }).map((_, i) => (
-					<div
-						key={i}
-						className="relative rounded-sm border border-(--spooky-border) bg-(--spooky-card) overflow-hidden"
-					>
-						<div className="aspect-2/3 bg-(--spooky-skeleton) animate-pulse" />
-						<div className="px-3 pt-2 pb-3 flex flex-col gap-2 items-center">
-							<div className="h-2 w-20 rounded-sm bg-(--spooky-skeleton)" />
-							<div className="h-2 w-16 rounded-sm bg-(--spooky-skeleton) opacity-60" />
-						</div>
+			<div className={LIST_CLASS}>
+				<div
+					className={cn(
+						ITEM_WIDTH_CLASS,
+						"relative rounded-sm border border-(--spooky-border) bg-(--spooky-card) overflow-hidden",
+					)}
+				>
+					<div className="aspect-2/3 bg-(--spooky-skeleton) animate-pulse" />
+					<div className="px-3 pt-2 pb-3 flex flex-col gap-2 items-center">
+						<div className="h-2 w-20 rounded-sm bg-(--spooky-skeleton)" />
+						<div className="h-2 w-16 rounded-sm bg-(--spooky-skeleton) opacity-60" />
 					</div>
-				))}
+				</div>
 			</div>
 		);
 	}
@@ -60,7 +69,7 @@ export function DNFPanel() {
 	if (books.length === 0) {
 		return (
 			<div>
-				<SectionLabel>Did Not Fuck(with)</SectionLabel>
+				<SectionLabel>Did Not Fuckwith</SectionLabel>
 				<SectionEmptyHint>
 					No abandoned books — mama didn't raise no quitters.
 				</SectionEmptyHint>
@@ -70,10 +79,12 @@ export function DNFPanel() {
 
 	return (
 		<div>
-			<SectionLabel>Did Not Fuck(with)</SectionLabel>
-			<div className="grid grid-cols-2 md:grid-cols-3 gap-3 xl:grid-cols-4">
+			<SectionLabel>Did Not Fuckwith</SectionLabel>
+			<div className={LIST_CLASS}>
 				{books.map((book) => (
-					<DNFBookCard key={book.id} book={book} />
+					<div key={book.id} className={ITEM_WIDTH_CLASS}>
+						<DNFBookCard book={book} />
+					</div>
 				))}
 			</div>
 		</div>

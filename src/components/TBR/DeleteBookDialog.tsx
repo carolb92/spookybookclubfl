@@ -49,7 +49,7 @@ export function DeleteBookDialog({
 				<Button
 					type="button"
 					variant="ghost"
-					className={`h-8 px-3 text-xs uppercase tracking-widest border border-(--spooky-crimson)/25 text-(--spooky-dust)/50 bg-transparent hover:bg-(--spooky-crimson)/8 hover:border-(--spooky-crimson)/60 hover:text-(--spooky-crimson)/70 transition-colors duration-200 ${triggerWidth === "full" ? "w-full" : "w-auto"}`}
+					className={`h-8 px-3 text-xs uppercase tracking-widest border border-(--spooky-crimson)/50 text-(--spooky-dust)/50 bg-transparent hover:bg-(--spooky-crimson)/8 hover:border-(--spooky-crimson)/60 hover:text-(--spooky-crimson)/70 transition-colors duration-200 ${triggerWidth === "full" ? "w-full" : "w-auto"}`}
 				>
 					Remove book
 				</Button>

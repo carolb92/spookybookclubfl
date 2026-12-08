@@ -10,7 +10,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { ActionButton } from "@/components/TBR/ActionButton";
+// import { ActionButton } from "@/components/TBR/ActionButton";
 import { markAsDNF } from "@/services/bookActions";
 import { bookKeys } from "@/lib/queryKeys";
 
@@ -60,7 +60,15 @@ export function DNFDialog({ bookId, bookTitle }: DNFDialogProps) {
 
 	return (
 		<>
-			<ActionButton onClick={() => setOpen(true)}>Mark as DNF</ActionButton>
+			{/* <ActionButton onClick={() => setOpen(true)}>Mark as DNF</ActionButton> */}
+			<Button
+				type="button"
+				variant="ghost"
+				className={`h-8 px-3 text-xs uppercase tracking-widest border border-(--spooky-crimson)/50 text-(--spooky-dust)/50 bg-transparent hover:bg-(--spooky-crimson)/8 hover:border-(--spooky-crimson)/60 hover:text-(--spooky-crimson)/70 transition-colors duration-200`} // ${triggerWidth === "full" ? "w-full" : "w-auto"}
+				onClick={() => setOpen(true)}
+			>
+				Mark as DNF
+			</Button>
 
 			<Dialog open={open} onOpenChange={handleOpenChange}>
 				<DialogContent className="max-w-sm border-(--spooky-border) bg-(--spooky-surface) text-(--spooky-parchment) shadow-2xl shadow-black/70 max-md:top-1/3">
