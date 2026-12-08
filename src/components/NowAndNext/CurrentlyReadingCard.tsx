@@ -4,6 +4,7 @@ import { BookCardSkeleton } from "@/components/common/BookCardSkeleton";
 import { ActionButton } from "@/components/TBR/ActionButton";
 import { MeetingDatePicker } from "@/components/common/MeetingDatePicker";
 import { DNFDialog } from "./DNFDialog";
+import { MarkAsReadDialog } from "./MarkAsReadDialog";
 import { updateMeetingDate, cascadeOnDeckDates } from "@/services/bookActions";
 import { parseDateString, addDays, localISODate } from "@/lib/utils";
 import { getHighResCover } from "@/lib/utils";
@@ -69,7 +70,7 @@ export default function CurrentlyReadingCard({
 	if (!book) {
 		return (
 			<p className="text-sm text-(--spooky-dust) italic">
-				Nothing in the cauldron yet.
+				Nothing here. Add a book from Up Next.
 			</p>
 		);
 	}
@@ -114,6 +115,7 @@ export default function CurrentlyReadingCard({
 				{/* Actions */}
 				{userId && (
 					<div className="flex gap-2 pt-3 border-t border-(--spooky-border) max-sm:justify-center">
+						<MarkAsReadDialog bookId={book.id} bookTitle={book.title} />
 						<DNFDialog bookId={book.id} bookTitle={book.title} />
 					</div>
 				)}
