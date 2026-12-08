@@ -43,6 +43,9 @@ export function localISODate(date: Date): string {
 	return `${yyyy}-${mm}-${dd}`;
 }
 
+/** Days between book club meetings. Used wherever a meeting date is derived or cascaded. */
+export const MEETING_INTERVAL_DAYS = 21;
+
 export function addDays(date: Date, days: number): Date {
 	const d = new Date(date);
 	d.setDate(d.getDate() + days);

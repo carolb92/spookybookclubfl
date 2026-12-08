@@ -6,7 +6,12 @@ import { MeetingDatePicker } from "@/components/common/MeetingDatePicker";
 import { DNFDialog } from "./DNFDialog";
 import { MarkAsReadDialog } from "./MarkAsReadDialog";
 import { updateMeetingDate, cascadeOnDeckDates } from "@/services/bookActions";
-import { parseDateString, addDays, localISODate } from "@/lib/utils";
+import {
+	parseDateString,
+	addDays,
+	localISODate,
+	MEETING_INTERVAL_DAYS,
+} from "@/lib/utils";
 import { getHighResCover } from "@/lib/utils";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { bookKeys } from "@/lib/queryKeys";
@@ -31,7 +36,7 @@ export default function CurrentlyReadingCard({
 			const oldBase = book.next_meeting_date
 				? parseDateString(book.next_meeting_date)
 				: settings?.last_meeting_date
-					? addDays(parseDateString(settings.last_meeting_date), 14)
+					? addDays(parseDateString(settings.last_meeting_date), MEETING_INTERVAL_DAYS)
 					: null;
 
 			const [err1, err2] = await Promise.all([
@@ -78,7 +83,7 @@ export default function CurrentlyReadingCard({
 	const meetingDate: Date | null = book.next_meeting_date
 		? parseDateString(book.next_meeting_date)
 		: settings?.last_meeting_date
-			? addDays(parseDateString(settings.last_meeting_date), 14)
+			? addDays(parseDateString(settings.last_meeting_date), MEETING_INTERVAL_DAYS)
 			: null;
 
 	return (

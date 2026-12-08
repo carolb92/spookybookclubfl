@@ -1,5 +1,5 @@
 import { supabase } from "@/lib/supabaseClient";
-import { parseDateString, addDays, localISODate } from "@/lib/utils";
+import { parseDateString, addDays, localISODate, MEETING_INTERVAL_DAYS } from "@/lib/utils";
 
 export async function getCurrentlyReadingBook(): Promise<{
 	data: { id: string; title: string } | null;
@@ -75,7 +75,7 @@ async function finishCurrentBook(
 
 export async function markAsOnDeck(bookId: string): Promise<string | null> {
 	// Find the furthest-out meeting date from existing on_deck/currently_reading books
-	// to compute this book's suggested meeting date (+14 days after that anchor)
+	// to compute this book's suggested meeting date (one meeting interval after that anchor)
 	const { data: anchor } = await supabase
 		.from("books")
 		.select("next_meeting_date")
@@ -89,11 +89,11 @@ export async function markAsOnDeck(bookId: string): Promise<string | null> {
 
 	if (anchor?.next_meeting_date) {
 		const d = parseDateString(anchor.next_meeting_date);
-		d.setDate(d.getDate() + 14);
+		d.setDate(d.getDate() + MEETING_INTERVAL_DAYS);
 		nextMeetingDate = localISODate(d);
 	} else {
-		// No anchor in queue — fall back to app_settings: currently_reading ≈ last_meeting+14,
-		// so this book ≈ last_meeting+28
+		// No anchor in queue — fall back to app_settings: currently_reading ≈ last_meeting + 1 interval,
+		// so this book ≈ last_meeting + 2 intervals
 		const { data: settings } = await supabase
 			.from("app_settings")
 			.select("last_meeting_date")
@@ -101,7 +101,7 @@ export async function markAsOnDeck(bookId: string): Promise<string | null> {
 			.maybeSingle();
 		if (settings?.last_meeting_date) {
 			const d = parseDateString(settings.last_meeting_date);
-			d.setDate(d.getDate() + 28);
+			d.setDate(d.getDate() + MEETING_INTERVAL_DAYS * 2);
 			nextMeetingDate = localISODate(d);
 		}
 	}
@@ -145,7 +145,7 @@ export async function cascadeOnDeckDates(oldBase: Date | null, newBase: Date): P
 	for (const book of books) {
 		const effectiveOldDate = book.next_meeting_date
 			? parseDateString(book.next_meeting_date)
-			: addDays(prevEffective, 14);
+			: addDays(prevEffective, MEETING_INTERVAL_DAYS);
 		updates.push({ id: book.id, date: addDays(effectiveOldDate, deltaDays) });
 		prevEffective = effectiveOldDate;
 	}

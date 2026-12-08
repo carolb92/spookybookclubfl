@@ -60,7 +60,6 @@ export function DNFDialog({ bookId, bookTitle }: DNFDialogProps) {
 
 	return (
 		<>
-			{/* <ActionButton onClick={() => setOpen(true)}>Mark as DNF</ActionButton> */}
 			<Button
 				type="button"
 				variant="ghost"
