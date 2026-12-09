@@ -36,7 +36,10 @@ export default function CurrentlyReadingCard({
 			const oldBase = book.next_meeting_date
 				? parseDateString(book.next_meeting_date)
 				: settings?.last_meeting_date
-					? addDays(parseDateString(settings.last_meeting_date), MEETING_INTERVAL_DAYS)
+					? addDays(
+							parseDateString(settings.last_meeting_date),
+							MEETING_INTERVAL_DAYS,
+						)
 					: null;
 
 			const [err1, err2] = await Promise.all([
@@ -83,7 +86,10 @@ export default function CurrentlyReadingCard({
 	const meetingDate: Date | null = book.next_meeting_date
 		? parseDateString(book.next_meeting_date)
 		: settings?.last_meeting_date
-			? addDays(parseDateString(settings.last_meeting_date), MEETING_INTERVAL_DAYS)
+			? addDays(
+					parseDateString(settings.last_meeting_date),
+					MEETING_INTERVAL_DAYS,
+				)
 			: null;
 
 	return (
