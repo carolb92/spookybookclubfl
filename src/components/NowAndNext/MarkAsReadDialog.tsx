@@ -37,7 +37,14 @@ export function MarkAsReadDialog({ bookId, bookTitle }: MarkAsReadDialogProps) {
 
 	function handleOpenChange(next: boolean) {
 		setOpen(next);
-		if (!next) mutation.reset();
+		if (!next) {
+			// On failure the card may be stale; refresh on close (not on error) so
+			// the message stays readable — see DNFDialog.
+			if (mutation.isError) {
+				queryClient.invalidateQueries({ queryKey: bookKeys.all });
+			}
+			mutation.reset();
+		}
 	}
 
 	return (

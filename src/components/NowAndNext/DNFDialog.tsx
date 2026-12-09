@@ -10,7 +10,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-// import { ActionButton } from "@/components/TBR/ActionButton";
 import { markAsDNF } from "@/services/bookActions";
 import { bookKeys } from "@/lib/queryKeys";
 
@@ -53,6 +52,13 @@ export function DNFDialog({ bookId, bookTitle }: DNFDialogProps) {
 	function handleOpenChange(next: boolean) {
 		setOpen(next);
 		if (!next) {
+			// A failure may mean this card was stale (book already moved) or that
+			// the book moved but the schedule update failed. Refresh on close rather
+			// than on error, so the message stays readable — refreshing immediately
+			// could unmount this card (and dialog) out from under it.
+			if (mutation.isError) {
+				queryClient.invalidateQueries({ queryKey: bookKeys.all });
+			}
 			setPercentInput("");
 			mutation.reset();
 		}
@@ -63,7 +69,7 @@ export function DNFDialog({ bookId, bookTitle }: DNFDialogProps) {
 			<Button
 				type="button"
 				variant="ghost"
-				className={`h-8 px-3 text-xs uppercase tracking-widest border border-(--spooky-crimson)/50 text-(--spooky-dust)/50 bg-transparent hover:bg-(--spooky-crimson)/8 hover:border-(--spooky-crimson)/60 hover:text-(--spooky-crimson)/70 transition-colors duration-200`} // ${triggerWidth === "full" ? "w-full" : "w-auto"}
+				className={`h-8 px-3 text-xs uppercase tracking-widest border border-(--spooky-crimson)/50 text-(--spooky-dust)/50 bg-transparent hover:bg-(--spooky-crimson)/8 hover:border-(--spooky-crimson)/60 hover:text-(--spooky-crimson)/70 transition-colors duration-200`}
 				onClick={() => setOpen(true)}
 			>
 				Mark as DNF

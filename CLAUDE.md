@@ -32,7 +32,7 @@ This is a community platform for a small, private book club. Members are given a
 
 ## Architecture
 
-`App.tsx` renders `<Header>` above `<MainTabs>`. `MainTabs` hosts three Radix `Tabs` panels: **Now & Next**, **TBR**, **Read** — each a self-contained panel component under `src/components/<Tab>/`.
+`App.tsx` renders `<Header>` above `<MainTabs>`. `MainTabs` hosts four Radix `Tabs` panels: **Now & Next**, **TBR**, **Read**, **DNF** — each a self-contained panel component under `src/components/<Tab>/`.
 
 **Auth** uses Supabase magic link (OTP). Entry point is `AuthModal`, which gates interactive actions. The invite code is validated via a Supabase Edge Function (`validate_invite_code`) before sending the magic link. Auth service helpers live in `src/services/auth.ts`.
 

@@ -19,7 +19,7 @@ async function fetchDNFBooks() {
 		.from("books")
 		.select("*")
 		.eq("status", "dnf")
-		.order("date_finished", { ascending: false });
+		.order("date_finished", { ascending: false, nullsFirst: false });
 
 	if (error) {
 		console.error("Failed to fetch DNF books:", error);

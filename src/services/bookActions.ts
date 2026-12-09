@@ -38,36 +38,54 @@ export function markAsDNF(bookId: string, percent: number | null): Promise<strin
 	return finishCurrentBook(bookId, { status: "dnf", dnf_percent: percent });
 }
 
+const ALREADY_MOVED_ERROR =
+	"This book isn't currently being read anymore — someone may have already moved it. Refresh to see the latest.";
+
 /**
  * Shared by markAsRead and markAsDNF: moves the book out of currently_reading,
  * stamps date_finished, and advances app_settings.last_meeting_date to this
  * book's meeting date so the on-deck schedule keeps moving.
+ *
+ * Every query is guarded on status = 'currently_reading' so a stale screen
+ * can't overwrite a book another member already finished.
  */
 async function finishCurrentBook(
 	bookId: string,
 	update: { status: "read" } | { status: "dnf"; dnf_percent: number | null },
 ): Promise<string | null> {
-	const { data: book } = await supabase
+	const { data: book, error: fetchError } = await supabase
 		.from("books")
 		.select("next_meeting_date")
 		.eq("id", bookId)
+		.eq("status", "currently_reading")
 		.maybeSingle();
 
-	const { error: updateError } = await supabase
+	if (fetchError) return "Failed to update. Please try again.";
+	if (!book) return ALREADY_MOVED_ERROR;
+
+	const { data: updated, error: updateError } = await supabase
 		.from("books")
 		// Write the user's local calendar date (YYYY-MM-DD), not a UTC timestamp:
 		// parseDateString reads only the date portion, so an evening toISOString()
 		// in a US timezone would land on tomorrow's UTC date.
 		.update({ ...update, date_finished: localISODate(new Date()) })
-		.eq("id", bookId);
+		.eq("id", bookId)
+		.eq("status", "currently_reading")
+		.select("id");
 
 	if (updateError) return "Failed to update. Please try again.";
+	// Someone moved the book between the read above and this update.
+	if (!updated || updated.length === 0) return ALREADY_MOVED_ERROR;
 
-	if (book?.next_meeting_date) {
-		await supabase
+	if (book.next_meeting_date) {
+		const { error: settingsError } = await supabase
 			.from("app_settings")
 			.update({ last_meeting_date: book.next_meeting_date })
 			.not("last_meeting_date", "is", null);
+
+		if (settingsError) {
+			return "The book was moved, but the meeting schedule couldn't be updated. Please let an admin know.";
+		}
 	}
 
 	return null;
