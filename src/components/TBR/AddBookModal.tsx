@@ -97,7 +97,13 @@ export function AddBookModal({ children }: { children: React.ReactNode }) {
 					"max-w-full border-(--spooky-border) bg-(--spooky-surface)",
 					"text-(--spooky-parchment) shadow-2xl shadow-black/70",
 					"sm:max-w-md",
-					"max-md:top-1/3",
+					// Never taller than the visible viewport (dvh tracks Safari's toolbar
+					// and keyboard); scroll inside the dialog if content doesn't fit.
+					"max-h-[calc(100dvh-2rem)] overflow-y-auto",
+					// Short search view sits higher on mobile so the keyboard doesn't
+					// cover it. The taller preview stays centered, otherwise its header
+					// would be pushed above the top of the screen.
+					view === "search" && "max-md:top-1/3",
 				)}
 				showCloseButton
 			>
