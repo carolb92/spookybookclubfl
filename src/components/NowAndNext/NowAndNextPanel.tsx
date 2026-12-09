@@ -1,8 +1,8 @@
-import { type ReactNode } from "react";
 import { useAuth } from "@/contexts/useAuth";
 import CurrentlyReadingCard from "./CurrentlyReadingCard";
 import UpNextList from "./UpNextList";
 import { SummonButton } from "./SummonButton";
+import SectionLabel from "../common/SectionLabel";
 
 export function NowAndNextPanel() {
 	const { session } = useAuth();
@@ -26,13 +26,5 @@ export function NowAndNextPanel() {
 				<SummonButton userId={userId} />
 			</section>
 		</div>
-	);
-}
-
-function SectionLabel({ children }: { children: ReactNode }) {
-	return (
-		<h2 className="mb-6 font-section text-3xl font-semibold tracking-widest uppercase text-(--spooky-crimson) text-center">
-			{children}
-		</h2>
 	);
 }

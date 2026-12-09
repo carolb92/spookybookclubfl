@@ -15,7 +15,7 @@ async function fetchReadHistory() {
 		.from("books")
 		.select("*")
 		.eq("status", "read")
-		.order("date_finished", { ascending: false });
+		.order("date_finished", { ascending: false, nullsFirst: false });
 
 	if (error) {
 		console.error("Failed to fetch read books:", error);

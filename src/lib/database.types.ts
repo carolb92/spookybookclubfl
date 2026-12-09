@@ -114,6 +114,7 @@ export type Database = {
           date_finished: string | null
           date_started: string | null
           description: string | null
+          dnf_percent: number | null
           google_books_id: string | null
           historical_avg_rating: number | null
           id: string
@@ -132,6 +133,7 @@ export type Database = {
           date_finished?: string | null
           date_started?: string | null
           description?: string | null
+          dnf_percent?: number | null
           google_books_id?: string | null
           historical_avg_rating?: number | null
           id?: string
@@ -150,6 +152,7 @@ export type Database = {
           date_finished?: string | null
           date_started?: string | null
           description?: string | null
+          dnf_percent?: number | null
           google_books_id?: string | null
           historical_avg_rating?: number | null
           id?: string
@@ -281,7 +284,7 @@ export type Database = {
       }
     }
     Enums: {
-      book_status_enum: "tbr" | "on_deck" | "currently_reading" | "read"
+      book_status_enum: "tbr" | "on_deck" | "currently_reading" | "read" | "dnf"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -412,7 +415,7 @@ export const Constants = {
   },
   public: {
     Enums: {
-      book_status_enum: ["tbr", "on_deck", "currently_reading", "read"],
+      book_status_enum: ["tbr", "on_deck", "currently_reading", "read", "dnf"],
     },
   },
 } as const

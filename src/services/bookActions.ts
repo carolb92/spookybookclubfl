@@ -1,5 +1,5 @@
 import { supabase } from "@/lib/supabaseClient";
-import { parseDateString, addDays, localISODate } from "@/lib/utils";
+import { parseDateString, addDays, localISODate, MEETING_INTERVAL_DAYS } from "@/lib/utils";
 
 export async function getCurrentlyReadingBook(): Promise<{
 	data: { id: string; title: string } | null;
@@ -19,31 +19,73 @@ export async function getCurrentlyReadingBook(): Promise<{
 export async function markAsCurrentlyReading(bookId: string): Promise<string | null> {
 	const { error } = await supabase
 		.from("books")
-		.update({ status: "currently_reading", date_started: new Date().toISOString() })
+		.update({ status: "currently_reading", date_started: localISODate(new Date()) })
 		.eq("id", bookId);
 
 	return error ? "Failed to update. Please try again." : null;
 }
 
-export async function markAsRead(bookId: string): Promise<string | null> {
-	const { data: book } = await supabase
+export function markAsRead(bookId: string): Promise<string | null> {
+	return finishCurrentBook(bookId, { status: "read" });
+}
+
+/**
+ * Marks the currently-reading book as DNF. `date_finished` doubles as the
+ * "date we gave up" for DNF books. `percent` is the group's optional 0-100
+ * estimate of how far they got (null = not provided).
+ */
+export function markAsDNF(bookId: string, percent: number | null): Promise<string | null> {
+	return finishCurrentBook(bookId, { status: "dnf", dnf_percent: percent });
+}
+
+const ALREADY_MOVED_ERROR =
+	"This book isn't currently being read anymore — someone may have already moved it. Refresh to see the latest.";
+
+/**
+ * Shared by markAsRead and markAsDNF: moves the book out of currently_reading,
+ * stamps date_finished, and advances app_settings.last_meeting_date to this
+ * book's meeting date so the on-deck schedule keeps moving.
+ *
+ * Every query is guarded on status = 'currently_reading' so a stale screen
+ * can't overwrite a book another member already finished.
+ */
+async function finishCurrentBook(
+	bookId: string,
+	update: { status: "read" } | { status: "dnf"; dnf_percent: number | null },
+): Promise<string | null> {
+	const { data: book, error: fetchError } = await supabase
 		.from("books")
 		.select("next_meeting_date")
 		.eq("id", bookId)
+		.eq("status", "currently_reading")
 		.maybeSingle();
 
-	const { error: updateError } = await supabase
+	if (fetchError) return "Failed to update. Please try again.";
+	if (!book) return ALREADY_MOVED_ERROR;
+
+	const { data: updated, error: updateError } = await supabase
 		.from("books")
-		.update({ status: "read", date_finished: new Date().toISOString() })
-		.eq("id", bookId);
+		// Write the user's local calendar date (YYYY-MM-DD), not a UTC timestamp:
+		// parseDateString reads only the date portion, so an evening toISOString()
+		// in a US timezone would land on tomorrow's UTC date.
+		.update({ ...update, date_finished: localISODate(new Date()) })
+		.eq("id", bookId)
+		.eq("status", "currently_reading")
+		.select("id");
 
 	if (updateError) return "Failed to update. Please try again.";
+	// Someone moved the book between the read above and this update.
+	if (!updated || updated.length === 0) return ALREADY_MOVED_ERROR;
 
-	if (book?.next_meeting_date) {
-		await supabase
+	if (book.next_meeting_date) {
+		const { error: settingsError } = await supabase
 			.from("app_settings")
 			.update({ last_meeting_date: book.next_meeting_date })
 			.not("last_meeting_date", "is", null);
+
+		if (settingsError) {
+			return "The book was moved, but the meeting schedule couldn't be updated. Please let an admin know.";
+		}
 	}
 
 	return null;
@@ -51,7 +93,7 @@ export async function markAsRead(bookId: string): Promise<string | null> {
 
 export async function markAsOnDeck(bookId: string): Promise<string | null> {
 	// Find the furthest-out meeting date from existing on_deck/currently_reading books
-	// to compute this book's suggested meeting date (+14 days after that anchor)
+	// to compute this book's suggested meeting date (one meeting interval after that anchor)
 	const { data: anchor } = await supabase
 		.from("books")
 		.select("next_meeting_date")
@@ -65,11 +107,11 @@ export async function markAsOnDeck(bookId: string): Promise<string | null> {
 
 	if (anchor?.next_meeting_date) {
 		const d = parseDateString(anchor.next_meeting_date);
-		d.setDate(d.getDate() + 14);
+		d.setDate(d.getDate() + MEETING_INTERVAL_DAYS);
 		nextMeetingDate = localISODate(d);
 	} else {
-		// No anchor in queue — fall back to app_settings: currently_reading ≈ last_meeting+14,
-		// so this book ≈ last_meeting+28
+		// No anchor in queue — fall back to app_settings: currently_reading ≈ last_meeting + 1 interval,
+		// so this book ≈ last_meeting + 2 intervals
 		const { data: settings } = await supabase
 			.from("app_settings")
 			.select("last_meeting_date")
@@ -77,7 +119,7 @@ export async function markAsOnDeck(bookId: string): Promise<string | null> {
 			.maybeSingle();
 		if (settings?.last_meeting_date) {
 			const d = parseDateString(settings.last_meeting_date);
-			d.setDate(d.getDate() + 28);
+			d.setDate(d.getDate() + MEETING_INTERVAL_DAYS * 2);
 			nextMeetingDate = localISODate(d);
 		}
 	}
@@ -121,7 +163,7 @@ export async function cascadeOnDeckDates(oldBase: Date | null, newBase: Date): P
 	for (const book of books) {
 		const effectiveOldDate = book.next_meeting_date
 			? parseDateString(book.next_meeting_date)
-			: addDays(prevEffective, 14);
+			: addDays(prevEffective, MEETING_INTERVAL_DAYS);
 		updates.push({ id: book.id, date: addDays(effectiveOldDate, deltaDays) });
 		prevEffective = effectiveOldDate;
 	}

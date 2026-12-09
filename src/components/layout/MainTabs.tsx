@@ -2,12 +2,14 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { NowAndNextPanel } from "@/components/NowAndNext/NowAndNextPanel";
 import { TBRPanel } from "@/components/TBR/TBRPanel";
 import { ReadPanel } from "@/components/Read/ReadPanel";
+import { DNFPanel } from "@/components/DNF/DNFPanel";
 import { cn } from "@/lib/utils";
 
 const TABS = [
 	{ value: "now-and-next", label: "Now & Next" },
 	{ value: "tbr", label: "TBR" },
 	{ value: "read", label: "Read" },
+	{ value: "dnf", label: "DNF" },
 ] as const;
 
 export function MainTabs() {
@@ -58,6 +60,9 @@ export function MainTabs() {
 				</TabsContent>
 				<TabsContent value="read">
 					<ReadPanel />
+				</TabsContent>
+				<TabsContent value="dnf">
+					<DNFPanel />
 				</TabsContent>
 			</div>
 		</Tabs>

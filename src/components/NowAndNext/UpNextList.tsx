@@ -2,7 +2,12 @@ import { supabase } from "@/lib/supabaseClient";
 import { BookCardSkeleton } from "@/components/common/BookCardSkeleton";
 import { UpNextCard } from "./UpNextCard";
 import { updateMeetingDate } from "@/services/bookActions";
-import { parseDateString, addDays, localISODate } from "@/lib/utils";
+import {
+	parseDateString,
+	addDays,
+	localISODate,
+	MEETING_INTERVAL_DAYS,
+} from "@/lib/utils";
 import type { Tables } from "@/lib/database.types";
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { bookKeys } from "@/lib/queryKeys";
@@ -35,7 +40,7 @@ function computeCascadeUpdates(
 	let current = newDate;
 	for (let i = index; i < books.length; i++) {
 		updates.push({ id: books[i].id, date: current });
-		current = addDays(current, 14);
+		current = addDays(current, MEETING_INTERVAL_DAYS);
 	}
 	return updates;
 }
@@ -50,7 +55,7 @@ function computeDisplayDates(
 		const stored = book.next_meeting_date
 			? parseDateString(book.next_meeting_date)
 			: null;
-		const derived = prev ? addDays(prev, 14) : null;
+		const derived = prev ? addDays(prev, MEETING_INTERVAL_DAYS) : null;
 		const effective = stored ?? derived;
 		dates.push(effective);
 		prev = effective;
@@ -68,7 +73,7 @@ export default function UpNextList({ userId }: UpNextListProps) {
 	} = useFetchCurrentlyReadingInfo();
 
 	// Use the currently reading book's meeting date as the cascade base.
-	// Fall back to app_settings.last_meeting_date + 14 (approximates the upcoming
+	// Fall back to app_settings.last_meeting_date + MEETING_INTERVAL_DAYS (approximates the upcoming
 	// meeting for the currently reading book when it has no date stored yet).
 	let currentlyReadingDate: Date | null = null;
 	if (currentlyReadingData?.book?.next_meeting_date) {
@@ -78,7 +83,7 @@ export default function UpNextList({ userId }: UpNextListProps) {
 	} else if (currentlyReadingData?.settings?.last_meeting_date) {
 		currentlyReadingDate = addDays(
 			parseDateString(currentlyReadingData?.settings?.last_meeting_date),
-			14,
+			MEETING_INTERVAL_DAYS,
 		);
 	}
 

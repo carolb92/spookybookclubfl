@@ -3,8 +3,15 @@ import { CoverPlaceholder } from "@/components/TBR/CoverPlaceholder";
 import { BookCardSkeleton } from "@/components/common/BookCardSkeleton";
 import { ActionButton } from "@/components/TBR/ActionButton";
 import { MeetingDatePicker } from "@/components/common/MeetingDatePicker";
+import { DNFDialog } from "./DNFDialog";
+import { MarkAsReadDialog } from "./MarkAsReadDialog";
 import { updateMeetingDate, cascadeOnDeckDates } from "@/services/bookActions";
-import { parseDateString, addDays, localISODate } from "@/lib/utils";
+import {
+	parseDateString,
+	addDays,
+	localISODate,
+	MEETING_INTERVAL_DAYS,
+} from "@/lib/utils";
 import { getHighResCover } from "@/lib/utils";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { bookKeys } from "@/lib/queryKeys";
@@ -29,7 +36,10 @@ export default function CurrentlyReadingCard({
 			const oldBase = book.next_meeting_date
 				? parseDateString(book.next_meeting_date)
 				: settings?.last_meeting_date
-					? addDays(parseDateString(settings.last_meeting_date), 14)
+					? addDays(
+							parseDateString(settings.last_meeting_date),
+							MEETING_INTERVAL_DAYS,
+						)
 					: null;
 
 			const [err1, err2] = await Promise.all([
@@ -68,7 +78,7 @@ export default function CurrentlyReadingCard({
 	if (!book) {
 		return (
 			<p className="text-sm text-(--spooky-dust) italic">
-				Nothing in the cauldron yet.
+				Nothing here. Add a book from Up Next.
 			</p>
 		);
 	}
@@ -76,7 +86,10 @@ export default function CurrentlyReadingCard({
 	const meetingDate: Date | null = book.next_meeting_date
 		? parseDateString(book.next_meeting_date)
 		: settings?.last_meeting_date
-			? addDays(parseDateString(settings.last_meeting_date), 14)
+			? addDays(
+					parseDateString(settings.last_meeting_date),
+					MEETING_INTERVAL_DAYS,
+				)
 			: null;
 
 	return (
@@ -109,6 +122,13 @@ export default function CurrentlyReadingCard({
 						description={book.description}
 						pageCount={book.page_count}
 					/>
+				)}
+				{/* Actions */}
+				{userId && (
+					<div className="flex gap-2 pt-3 border-t border-(--spooky-border) max-sm:justify-center">
+						<MarkAsReadDialog bookId={book.id} bookTitle={book.title} />
+						<DNFDialog bookId={book.id} bookTitle={book.title} />
+					</div>
 				)}
 
 				{/* Next Yap Session */}

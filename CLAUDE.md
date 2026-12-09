@@ -1,6 +1,10 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+To confirm compliance, if you have read this section respond with the phrase:
+
+```
+CLAUDE.md acknowledged 🤖
+```
 
 ## Commands
 
@@ -13,6 +17,10 @@ npm run preview   # preview production build
 
 No test runner is configured.
 
+## What this app is
+
+This is a community platform for a small, private book club. Members are given an invite code, which, when validated, provides the user a Supabase magic link (OTP, discussed below). Interactive features are auth-gated to prevent people not in our book club from interacting with the app's content. The app is a simple React SPA, utilizing a tabbed format for organizing the books' statuses.
+
 ## Stack
 
 - **React 19** + TypeScript, bundled with **Vite 8**
@@ -24,7 +32,7 @@ No test runner is configured.
 
 ## Architecture
 
-`App.tsx` renders `<Header>` above `<MainTabs>`. `MainTabs` hosts three Radix `Tabs` panels: **Now & Next**, **TBR**, **Read** — each a self-contained panel component under `src/components/<Tab>/`.
+`App.tsx` renders `<Header>` above `<MainTabs>`. `MainTabs` hosts four Radix `Tabs` panels: **Now & Next**, **TBR**, **Read**, **DNF** — each a self-contained panel component under `src/components/<Tab>/`.
 
 **Auth** uses Supabase magic link (OTP). Entry point is `AuthModal`, which gates interactive actions. The invite code is validated via a Supabase Edge Function (`validate_invite_code`) before sending the magic link. Auth service helpers live in `src/services/auth.ts`.
 
@@ -39,6 +47,7 @@ All custom tokens are CSS variables prefixed `--spooky-*` (e.g. `--spooky-crimso
 ## Environment variables
 
 Required in `.env.local`:
+
 ```
 VITE_PUBLIC_SUPABASE_URL=
 VITE_PUBLIC_SUPABASE_ANON_KEY=
